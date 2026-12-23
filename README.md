@@ -123,6 +123,16 @@ Group 7: Other - P \
 Group 8: n \
 (Source: https://www.sigmaaldrich.com/US/en/technical-documents/technical-article/protein-biology/protein-structural-analysis/amino-acid-reference-chart)
 
+**dayhoff** groups by the six classes of Dayhoff. \
+Group 1: Small - AGPST \
+Group 2: Sulfur - C \
+Group 3: Acid and Amide - DENQ \
+Group 4: Basic - HKR \
+Group 5: Hydrophobic - ILMV \
+Group 6: Aromatic - FWY \
+Group 7: n \
+(Source: Dayhoff, Schwartz and Orcutt, "A model of evolutionary change in proteins", Atlas of Protein Sequence and Structure, volume 5, supplement 3, 1978)
+
 **hbond** groups by strength of hydrogen bond attractions. \
 Group 1: Can Make Hydrogen Bonds - NQSTDERKYHW \
 Group 2: Can Not Make Hydrogen Bonds - Everything else \

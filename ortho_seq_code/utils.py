@@ -89,6 +89,8 @@ def get_seq_info(seqf, alphbt_input, molecule, onefile):
             alphbt_input = "NQST,DERK,YHW"
         elif alphbt == "HYDROPHOBICITY":
             alphbt_input = "LIFWVM,CYA,TEGSQD"
+        elif alphbt == "DAYHOFF":
+            alphbt_input = "AGPST,C,DENQ,HKR,ILMV,FWY"
         if "," in alphbt_input:
             alphbt = alphbt_input.upper()
             # Adding on remaining letters as the last group

@@ -397,3 +397,15 @@ def test_rna_groups_include_u(tmp_path):
     assert alphabets == ["0", "1", "2"]
     assert groups == ["A", "G", "CU"]
     assert ["".join(s) for s in seq] == ["021", "122"]
+
+
+def test_dayhoff_groups(tmp_path):
+    path = tmp_path / "seqs.txt"
+    path.write_text("ACDEFGHIKL\nMNPQRSTVWY\n")
+    dm, sites, pop_size, seq, alphabets, groups, _ = get_seq_info(
+        str(path), "dayhoff", "protein", False
+    )
+    assert (dm, sites, pop_size) == (6, 10, 2)
+    assert groups == ["AGPST", "C", "DENQ", "HKR", "ILMV", "FWY"]
+    assert alphabets == ["0", "1", "2", "3", "4", "5"]
+    assert ["".join(s) for s in seq] == ["0122503434", "4202300455"]

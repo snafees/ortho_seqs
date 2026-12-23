@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 from ortho_seq_code.orthogonal_polynomial import ortho_poly_command
 import os
 import tempfile
@@ -350,3 +351,49 @@ def test_protein_padded_custom_aa_2(protein_data_dir, protein_params_custom_aa_2
         )
         obtained_path = np.load(os.path.join(location, basename_pheno + "_Fm.npy"))
         np.testing.assert_array_equal(expected_path, obtained_path)
+
+
+@pytest.mark.parametrize(
+    "text, alphabet, rows, alphabets",
+    [
+        # Sequences of different lengths, letters given without commas
+        ("AAS\nSY\nYAA\n", "AS", ["AAS", "Szn", "zAA"], ["A", "S", "z", "n"]),
+        # Every letter that occurs is named
+        ("AAS\nSSA\n", "AS", ["AAS", "SSA"], ["A", "S"]),
+        # An empty alphabet is the same as none
+        ("AAS\nSYA\n", "", ["AAS", "SYA"], ["A", "S", "Y"]),
+    ],
+)
+def test_alphabet_input_keeps_sequences_aligned(
+    tmp_path, text, alphabet, rows, alphabets
+):
+    path = tmp_path / "seqs.txt"
+    path.write_text(text)
+    dm, sites, pop_size, seq, found, _, _ = get_seq_info(
+        str(path), alphabet, "protein", False
+    )
+    assert (dm, sites, pop_size) == (len(alphabets), len(rows[0]), len(rows))
+    assert ["".join(s).strip() for s in seq] == rows
+    assert found == alphabets
+
+
+def test_more_than_ten_groups_stay_aligned(tmp_path):
+    path = tmp_path / "seqs.txt"
+    path.write_text("ACDEFGHIKL\nMNPQRSTVWY\n")
+    _, sites, pop_size, seq, alphabets, groups, _ = get_seq_info(
+        str(path), "frequency_11aa", "protein", False
+    )
+    assert len(alphabets) == 11
+    assert [len(s) for s in seq] == [sites] * pop_size
+    for letters, row in zip(["ACDEFGHIKL", "MNPQRSTVWY"], seq):
+        for letter, group in zip(letters, row):
+            assert letter in groups[alphabets.index(group)]
+
+
+def test_rna_groups_include_u(tmp_path):
+    path = tmp_path / "seqs.txt"
+    path.write_text("AUG\nGCU\n")
+    _, _, _, seq, alphabets, groups, _ = get_seq_info(str(path), "A,G", "RNA", False)
+    assert alphabets == ["0", "1", "2"]
+    assert groups == ["A", "G", "CU"]
+    assert ["".join(s) for s in seq] == ["021", "122"]

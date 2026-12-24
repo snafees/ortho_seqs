@@ -32,7 +32,7 @@ class rf1d:
             self.molecule = molecule
             self.complist = ["<", ">", "<>", "><"]
             self.phenotype = phenotype
-            if not exists:
+            if out_dir is not None and not exists:
                 self.out_dir = create_dir_if_not_exists(out_dir)
             else:
                 self.out_dir = out_dir
@@ -42,7 +42,8 @@ class rf1d:
             )
 
     def summary(self):
-        sys.stdout = Logger(out_dir=self.out_dir, name="summary")
+        if self.out_dir is not None:
+            sys.stdout = Logger(out_dir=self.out_dir, name="summary")
         print("rf1d Object:\n")
         print("Number of sites:", str(self.sites))
         print("Number of dimensions:", str(self.dim))
@@ -185,12 +186,14 @@ class rf1d:
                     "saved regression graph as",
                     str(os.path.join(str(self.out_dir), path_sav)),
                 )
+            else:
+                plt.show()
 
         else:
             print("Nothing to graph for rFon1D")
 
     def sort(self, n=10, by_magnitude=True, ascending=True, save=True):
-        if save:
+        if save and self.out_dir is not None:
             sys.stdout = Logger(self.out_dir, name="sort")
         if by_magnitude:
             x_flat = abs(np.array(self.x_flat))
@@ -283,8 +286,7 @@ class rf1d:
                 print("Site must be between 0 and", str(self.sites))
                 return
         if alphabet_item is not None:
-            a = self.alphbt_input.index(alphabet_item) * self.sites
-            x_red = self.x_flat[a : a + self.dim]
+            x_red = self.x[:, self.alphbt_input.index(alphabet_item)]
         elif site is not None:
             x_red = self.x[site]
         else:
@@ -299,10 +301,10 @@ class rf1d:
         else:
             width = 0
         sns.displot(x_red, kde=True, color="blueviolet", stat="density")
-        plt.ylabel(self.phenotype + " Regression Density")
+        plt.ylabel((self.phenotype or "Phenotype") + " Regression Density")
         plt.xlabel("rFon1D Values")
         if out_dir is not None:
-            path_sav = "rFon1D_density_" + str(self.phenotype) or "" + ".png"
+            path_sav = "rFon1D_density_" + (self.phenotype or "phenotype") + ".png"
             path_sav = path_sav.replace(" ", "_")
             plt.savefig(os.path.join(str(out_dir), path_sav), dpi=400)
             print(
@@ -310,13 +312,15 @@ class rf1d:
                 str(os.path.join(str(out_dir), path_sav)),
             )
         elif self.out_dir is not None:
-            path_sav = "rFon1D_density_" + str(self.phenotype) or "" + ".png"
+            path_sav = "rFon1D_density_" + (self.phenotype or "phenotype") + ".png"
             path_sav = path_sav.replace(" ", "_")
             plt.savefig(os.path.join(str(self.out_dir), path_sav), dpi=400)
             print(
                 "saved regression graph as",
                 str(os.path.join(str(self.out_dir), path_sav)),
             )
+        else:
+            plt.show()
 
     def heatmap(self, out_dir=None):
         fig, ax = plt.subplots(figsize=(8, 8))
@@ -325,7 +329,7 @@ class rf1d:
         ax.set_xticklabels(self.alphbt_input)
         ax.set_yticks(np.arange(self.sites))
         ax.set_xlabel("Alphabet Item")
-        ax.set_ylabel(self.phenotype + " Values")
+        ax.set_ylabel((self.phenotype or "Phenotype") + " Values")
         fig.tight_layout()
         for i in range(self.sites):
             for j in range(self.dim):
@@ -333,7 +337,7 @@ class rf1d:
                     j, i, round(self.x[i, j], 2), ha="center", va="center", color="w"
                 )
         if out_dir is not None:
-            path_sav = "rFon1D_heatmap_" + str(self.phenotype) or "" + ".png"
+            path_sav = "rFon1D_heatmap_" + (self.phenotype or "phenotype") + ".png"
             path_sav = path_sav.replace(" ", "_")
             plt.savefig(os.path.join(str(out_dir), path_sav), dpi=400)
             print(
@@ -341,7 +345,7 @@ class rf1d:
                 str(os.path.join(str(out_dir), path_sav)),
             )
         elif self.out_dir is not None:
-            path_sav = "rFon1D_heatmap_" + str(self.phenotype) or "" + ".png"
+            path_sav = "rFon1D_heatmap_" + (self.phenotype or "phenotype") + ".png"
             path_sav = path_sav.replace(" ", "_")
             plt.savefig(os.path.join(str(self.out_dir), path_sav), dpi=400)
             print(
@@ -364,7 +368,7 @@ class rf1d:
             i += 1
         sns.boxplot(x="Alphabet", y=ylab, data=df, palette=col_dict, whis=np.inf)
         if out_dir is not None:
-            path_sav = "rFon1D_boxplot_" + str(self.phenotype) or "" + ".png"
+            path_sav = "rFon1D_boxplot_" + (self.phenotype or "phenotype") + ".png"
             path_sav = path_sav.replace(" ", "_")
             plt.savefig(os.path.join(str(out_dir), path_sav), dpi=400)
             print(
@@ -372,7 +376,7 @@ class rf1d:
                 str(os.path.join(str(out_dir), path_sav)),
             )
         elif self.out_dir is not None:
-            path_sav = "rFon1D_boxplot_" + str(self.phenotype) or "" + ".png"
+            path_sav = "rFon1D_boxplot_" + (self.phenotype or "phenotype") + ".png"
             path_sav = path_sav.replace(" ", "_")
             plt.savefig(os.path.join(str(self.out_dir), path_sav), dpi=400)
             print(

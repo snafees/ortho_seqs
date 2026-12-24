@@ -1,6 +1,10 @@
 import numpy as np
 import pandas as pd
-from ortho_seq_code.constants_orthoseqs import DNA_ALPHABETS, PROTEIN_ALPHABETS
+from ortho_seq_code.constants_orthoseqs import (
+    DNA_ALPHABETS,
+    PROTEIN_ALPHABETS,
+    RNA_ALPHABETS,
+)
 import os
 
 
@@ -49,13 +53,13 @@ def get_seq_info(seqf, alphbt_input, molecule, onefile):
         while len(incomplete_seq_series) > 0:
             incomplete_seq_series = seq_series[seq_series.str.len() < sites]
             seq_series[incomplete_seq_series.index] += "n"
-        seq_series += "\n"
         seq = list(seq_series)
 
     # Custom alphabet
     seq_oneline = "".join(seq_series)
     seq_list = list(seq_oneline)
     exc = []
+    nucleotides = RNA_ALPHABETS if "RNA" in (molecule or "") else DNA_ALPHABETS
     if molecule is None:
         pass
     elif "protein" in molecule:
@@ -63,10 +67,11 @@ def get_seq_info(seqf, alphbt_input, molecule, onefile):
             if i not in seq_list:
                 exc.append(i)
     else:
-        for i in DNA_ALPHABETS:
+        for i in nucleotides:
             if i not in seq_list:
                 exc.append(i)
-    if alphbt_input is not None:
+    # An empty box in the GUI arrives as "", which means no custom alphabet
+    if alphbt_input:
         alphbt = alphbt_input.upper()
         if alphbt == "PROTEIN_PNP":
             alphbt_input = "RNDEQHKSTY,"
@@ -84,6 +89,8 @@ def get_seq_info(seqf, alphbt_input, molecule, onefile):
             alphbt_input = "NQST,DERK,YHW"
         elif alphbt == "HYDROPHOBICITY":
             alphbt_input = "LIFWVM,CYA,TEGSQD"
+        elif alphbt == "DAYHOFF":
+            alphbt_input = "AGPST,C,DENQ,HKR,ILMV,FWY"
         if "," in alphbt_input:
             alphbt = alphbt_input.upper()
             # Adding on remaining letters as the last group
@@ -98,7 +105,7 @@ def get_seq_info(seqf, alphbt_input, molecule, onefile):
             else:
                 alphbt_last_group = "".join(
                     np.setdiff1d(
-                        np.array(DNA_ALPHABETS).ravel(),
+                        np.array(nucleotides).ravel(),
                         np.array(alphbt_excluded),
                     )
                 )
@@ -132,6 +139,7 @@ def get_seq_info(seqf, alphbt_input, molecule, onefile):
             alphabets = list(aa_dict.keys())
         else:
             alphabets = sorted(list(alphbt_input))
+            seq_list_sub = seq_list
             alphabets_other = np.setdiff1d(np.array(seq_list), np.array(alphabets))
             if len(alphabets_other) > 0 and list(alphabets_other) != ["n"]:
                 if "protein" in molecule:
@@ -144,7 +152,7 @@ def get_seq_info(seqf, alphbt_input, molecule, onefile):
                 else:
                     alphbt_last_group = list(
                         np.setdiff1d(
-                            np.array(DNA_ALPHABETS).ravel(),
+                            np.array(nucleotides).ravel(),
                             np.array(alphabets),
                         )
                     )
@@ -162,8 +170,8 @@ def get_seq_info(seqf, alphbt_input, molecule, onefile):
             if "n" in seq_list_sub and "n" not in alphabets:
                 alphabets.append("n")
             custom_aa = alphabets
-        seq_adj = "".join(seq_list_sub)
-        seq = [seq_adj[i : i + sites] for i in range(0, len(seq_adj), sites)]
+        # Kept as lists, since the name of a group can be longer than one character
+        seq = [seq_list_sub[i : i + sites] for i in range(0, len(seq_list_sub), sites)]
     else:
         alphabets = list(np.unique(seq_list))
         custom_aa = None
